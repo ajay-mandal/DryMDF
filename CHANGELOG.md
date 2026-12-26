@@ -22,3 +22,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared types and constants package
 - Rate limiting with @nestjs/throttler
 - Redis caching support
+
+## [0.1.1] - 2026-12-26
+
+### Added
+
+- AI-assisted Markdown editing in the desktop app: fix spelling and grammar, improve style, or rewrite the selected text with your own instructions. Recent requests are kept in a chat history.
+- AI provider settings for Ollama, LM Studio, OpenAI-compatible API keys, and Sign in with ChatGPT, with a connection test and a masked preview of saved keys.
+- PDF page setup (paper size, orientation, margins) with an on-demand PDF preview.
+- macOS export sheets, and a recovery prompt when a workspace file changes or goes missing on disk: keep the draft, reload the file, or locate it.
+- Versioned Apple Silicon installer filenames (`DryMDF-<version>-arm64.dmg`).
+
+### Fixed
+
+- Mermaid diagrams rendered blank in the Markdown preview (#9).
+
+### Removed
+
+- Cloud Run backend deployment workflows.
+
+[Unreleased]: https://github.com/ajay-mandal/DryMDF/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ajay-mandal/DryMDF/compare/v0.1.0...v0.1.1
