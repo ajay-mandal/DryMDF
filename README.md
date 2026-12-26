@@ -1,142 +1,106 @@
 # DryMDF
 
-Production-ready, open-source web application for converting Markdown to PDF with live preview and Mermaid diagram support.
+Open-source, offline Markdown editor and PDF exporter for Apple Silicon Macs.
+
+Write Markdown with a live preview, organize documents into workspaces, set up the page, and export to PDF, HTML, or Markdown. Editing, preview, and export run on your Mac. AI-assisted editing is optional and uses the provider you connect.
+
+## Download
+
+Get the latest `DryMDF-<version>-arm64.dmg` from [Releases](https://github.com/ajay-mandal/DryMDF/releases). DryMDF needs an Apple Silicon Mac with macOS 13 or later.
+
+1. Open the disk image and drag **DryMDF** into **Applications**.
+2. Launch DryMDF from Applications. The app is ad-hoc signed and unnotarized. If macOS blocks it on first launch, follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445).
+
+To check the download, save the DMG and its `.sha256` file in the same folder and run:
+
+```sh
+shasum -a 256 -c DryMDF-<version>-arm64.dmg.sha256
+```
 
 ## Features
 
-- 📝 Feature-rich Markdown editor (CodeMirror 6)
-- 👁️ Live HTML/PDF preview with scroll sync
-- 📊 Mermaid diagram support (flowcharts, sequence diagrams, etc.)
-- 🎨 Customizable PDF output (page size, margins, fonts)
-- 📤 Export to PDF and HTML
-- 🌓 Dark/Light theme support
-- 📱 Responsive design
-- ⚡ Real-time job progress via WebSocket
-- 🚀 High-performance async processing
+- Markdown editor (CodeMirror 6) with a live preview of GitHub Flavored Markdown, Mermaid diagrams, KaTeX math, and code highlighting
+- Workspaces for local Markdown files, session restore, and a recovery prompt when a file changes or goes missing on disk
+- PDF page setup (paper size, orientation, margins) with an on-demand PDF preview
+- Export to PDF, HTML, or Markdown through macOS sheets
+- Optional AI-assisted editing: fix spelling and grammar, improve style, or rewrite the selected text with your own instructions
+- AI providers: Ollama, LM Studio, an OpenAI-compatible API key, or Sign in with ChatGPT
+- Light and dark appearance
 
-## Tech Stack
+See the [changelog](./CHANGELOG.md) for what changed in each release.
 
-### Frontend
-
-- Next.js 14+ (App Router)
-- TypeScript (strict mode)
-- Tailwind CSS + shadcn/ui
-- CodeMirror 6
-- Zustand for state management
-- Socket.io for real-time updates
-
-### Backend
-
-- NestJS 10+
-- Puppeteer for PDF generation
-- Bull + Redis for job queues
-- WebSocket for progress updates
-- Swagger/OpenAPI documentation
-
-## Project Structure
+## Project structure
 
 ```
-drymdf/
+DryMDF/
 ├── apps/
-│   ├── web/          # Next.js Frontend
-│   └── api/          # NestJS Backend
+│   ├── desktop/      # Electron shell for the macOS app
+│   ├── frontend/     # Next.js editor, preview, and export UI
+│   └── backend/      # NestJS API for the web version (PDF jobs, queues, WebSocket progress)
 ├── packages/
 │   └── shared/       # Shared types and constants
-├── docs/             # Documentation
-└── docker/           # Docker configs
+├── docs/             # Project, API, and release documentation
+└── docker/           # Container configuration
 ```
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js >= 18.0.0
-- pnpm >= 8.0.0
-- Redis (for job queues)
-
-### Installation
-
-```bash
-# Install dependencies
-pnpm install
-
-# Set up environment variables
-cp apps/frontend/.env.example apps/frontend/.env.local
-cp apps/backend/.env.example apps/backend/.env
-
-# Start Redis (required for job queues)
-./scripts/start-redis.sh
-
-# Start development servers
-pnpm dev
-```
-
-This will start:
-
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:4000
-- API Documentation: http://localhost:4000/api
-- Redis: redis://localhost:6380
-
-### Redis Setup
-
-DryMDF uses Redis for job queue management (PDF generation). A dedicated Redis instance runs on port 6380 to avoid conflicts with other Redis installations.
-
-**Quick Commands:**
-
-```bash
-# Start Redis
-./scripts/start-redis.sh
-
-# Check Redis status
-docker ps --filter name=drymdf-redis
-```
-
-**Using Docker Compose:**
-
-```bash
-# Start only Redis
-docker-compose up -d redis
-
-# Start all services (Redis + API + Web)
-docker-compose up -d
-
-# Stop all services
-docker-compose down
-```
+The desktop app bundles the static frontend build and renders PDFs locally. The NestJS backend is only used by the web version.
 
 ## Development
 
+### Prerequisites
+
+- Node.js 22.12 or newer for the desktop app (Node.js 20.9 or newer for the web version)
+- pnpm 8.15.4
+- Docker, to run Redis for the web version
+
+Run commands from the repository root after `pnpm install`.
+
+### Desktop app
+
 ```bash
-# Run all apps in development mode
+# Build the frontend and open the app
+pnpm --filter @drymdf/desktop start
+
+# Package an Apple Silicon DMG into apps/desktop/out/make
+pnpm --filter @drymdf/desktop make
+```
+
+### Web version
+
+```bash
+cp apps/frontend/.env.example apps/frontend/.env.local
+cp apps/backend/.env.example apps/backend/.env
+
+# Start Redis on port 6380
+docker compose up -d redis
+
+# Start the frontend and API
 pnpm dev
+```
 
-# Build all apps
-pnpm build
+This starts the frontend at http://localhost:3000 and the API at http://localhost:4000, with API documentation at http://localhost:4000/api/docs.
 
-# Run linting
-pnpm lint
+### Checks
 
-# Run type checking
-pnpm type-check
-
-# Run tests
-pnpm test
-
-# Format code
-pnpm format
+```bash
+pnpm lint          # ESLint (can rewrite backend files)
+pnpm type-check    # TypeScript
+pnpm test          # Backend unit tests
+pnpm format:check  # Prettier
 ```
 
 ## Documentation
 
-- [Project Plan](./docs/PROJECT_PLAN.md)
-- [API Documentation](./docs/API.md)
+- [Development guide](./docs/DEVELOPMENT.md)
 - [Desktop CI and release guide](./docs/DESKTOP_CI.md)
+- [Desktop migration plan](./docs/DESKTOP_MIGRATION_PLAN.md)
+- [Project plan](./docs/PROJECT_PLAN.md)
+- [API documentation](./docs/API.md)
+
+## Contributing
+
+Contributions are welcome. Please read the [contributing guidelines](./CONTRIBUTING.md) first.
 
 ## License
 
 MIT © Ajay Mandal
-
-## Contributing
-
-Contributions are welcome! Please read our [Contributing Guidelines](./CONTRIBUTING.md) first.
