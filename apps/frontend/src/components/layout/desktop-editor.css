@@ -74,7 +74,7 @@
 .mac-pane-toggle:hover {
   background: var(--selection);
 }
-.mac-shell svg {
+.mac-shell svg:not(:where([data-md-preview-pane] svg)) {
   width: 16px;
   height: 16px;
   flex: none;
