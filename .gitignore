@@ -1,5 +1,6 @@
 # Dependencies
 node_modules
+/.pnpm-store/
 .pnp
 .pnp.js
 
@@ -55,3 +56,6 @@ Thumbs.db
 /guides
 .secrets
 .actrc
+/.agents
+/.claude
+/graphify-out/

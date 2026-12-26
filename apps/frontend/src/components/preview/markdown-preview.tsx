@@ -27,7 +27,7 @@ function clonePdfOptions(options: PdfOptions): PdfOptions {
 }
 
 export function MarkdownPreview({ onPreviewModeChange }: MarkdownPreviewProps) {
-  const { content } = useEditorStore();
+  const content = useEditorStore((state) => state.content);
   const { pdfOptions, updatePdfOptions } = useExportStore();
   const [previewMode, setPreviewMode] = useState<"markdown" | "pdf">(
     "markdown",
@@ -92,7 +92,7 @@ export function MarkdownPreview({ onPreviewModeChange }: MarkdownPreviewProps) {
 
   return (
     <div className="h-full min-h-0 w-full flex flex-col overflow-hidden bg-slate-100 dark:bg-slate-900">
-      <div className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 sm:px-4 py-2">
+      <div className="md-toolbar border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 sm:px-4 py-2">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <div className="h-2 w-2 rounded-full bg-blue-500" />
@@ -106,8 +106,9 @@ export function MarkdownPreview({ onPreviewModeChange }: MarkdownPreviewProps) {
             )}
           </div>
 
-          <div className="flex items-center gap-1 border border-slate-200 dark:border-slate-700 rounded-md p-1 shrink-0">
+          <div className="md-modes flex items-center gap-1 border border-slate-200 dark:border-slate-700 rounded-md p-1 shrink-0">
             <Button
+              aria-pressed={previewMode === "markdown"}
               variant={previewMode === "markdown" ? "secondary" : "ghost"}
               size="xs"
               onClick={() => setPreviewMode("markdown")}
@@ -115,6 +116,7 @@ export function MarkdownPreview({ onPreviewModeChange }: MarkdownPreviewProps) {
               MD Preview
             </Button>
             <Button
+              aria-pressed={previewMode === "pdf"}
               variant={previewMode === "pdf" ? "secondary" : "ghost"}
               size="xs"
               onClick={handlePdfPreviewClick}

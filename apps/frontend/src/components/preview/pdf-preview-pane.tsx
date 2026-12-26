@@ -461,7 +461,6 @@ export function PdfPreviewPane({
           <div
             style={{
               width: `${Math.max(pageWidth * scale, 1)}px`,
-              transition: "width 0.2s ease-out, height 0.2s ease-out",
             }}
           >
             {exactPdfUrl ? (

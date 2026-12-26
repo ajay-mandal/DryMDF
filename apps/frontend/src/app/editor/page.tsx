@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Header } from "@/components/layout/header";
 import { SplitPane } from "@/components/layout/split-pane";
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
@@ -11,8 +12,16 @@ import { apiClient } from "@/lib/api/client";
 import { useMarkdownFileUpload } from "@/hooks/use-markdown-file-upload";
 import { toast } from "sonner";
 
+const DesktopEditor =
+  process.env.NEXT_PUBLIC_DRYMDF_DESKTOP === "1"
+    ? dynamic(() => import("@/components/layout/desktop-editor"), {
+        ssr: false,
+      })
+    : null;
+
 export default function EditorPage() {
-  const { content, filename, setContent, setFilename } = useEditorStore();
+  const { content, filename, setContent, setFilename, setDesktopDocument } =
+    useEditorStore();
   const { pdfOptions, setExporting } = useExportStore();
   const [previewMode, setPreviewMode] = useState<"markdown" | "pdf">(
     "markdown",
@@ -63,6 +72,7 @@ export default function EditorPage() {
   const { handleUploadMarkdownFile } = useMarkdownFileUpload({
     onContentLoaded: setContent,
     onFilenameLoaded: setFilename,
+    onDesktopDocumentLoaded: setDesktopDocument,
   });
 
   const handleExport = async (
@@ -193,6 +203,15 @@ export default function EditorPage() {
       setExporting(false);
     }
   };
+
+  if (DesktopEditor) {
+    return (
+      <DesktopEditor
+        onPreviewModeChange={setPreviewMode}
+        pdfMode={previewMode === "pdf"}
+      />
+    );
+  }
 
   return (
     <div className="h-dvh w-full flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-900">
