@@ -3,9 +3,11 @@ name: Desktop CI
 on:
   pull_request:
     branches: [development, main]
+    paths-ignore: ["**/*.md", "LICENSE"]
   push:
     branches: [development, main]
     tags: ["v*"]
+    paths-ignore: ["**/*.md", "LICENSE"]
 
 permissions:
   contents: read
